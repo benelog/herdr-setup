@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
 # Install this herdr setup on the current machine.
-#   ./install.sh            herdr config + Claude Code hook
+#   ./install.sh            everything: herdr config, file viewer config, Neovim plugin, Claude Code hook
 #   ./install.sh --hook     only the Claude Code hook
 # An existing file that differs is backed up as <file>.bak-<timestamp> before it is replaced.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 stamp="$(date +%Y%m%d%H%M%S)"
-herdr_dir="${XDG_CONFIG_HOME:-$HOME/.config}/herdr"
+config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+herdr_dir="$config_home/herdr"
+nvim_dir="$config_home/nvim"
 claude_dir="$HOME/.claude"
+hook_name="herdr-pane-refresh.sh"
+old_hook_name="herdr-viewer-refresh.sh"   # earlier name of the same hook
 
 place() { # place <src> <dest> [mode]
   local src="$1" dest="$2" mode="${3:-644}"
@@ -27,19 +31,38 @@ place() { # place <src> <dest> [mode]
 
 if [ "${1:-}" != "--hook" ]; then
   place "$repo/herdr/config.toml" "$herdr_dir/config.toml"
+  place "$repo/herdr/plugins/herdr-file-viewer/config.toml" \
+    "$herdr_dir/plugins/config/herdr-file-viewer/config.toml"
   if command -v herdr >/dev/null 2>&1; then
     herdr server reload-config >/dev/null 2>&1 && echo "reloaded   herdr config" || true
   fi
+
+  # claudecode.nvim spec, for a lazy.nvim config such as LazyVim (lua/plugins/*.lua)
+  if [ -d "$nvim_dir/lua/plugins" ]; then
+    place "$repo/nvim/lua/plugins/claudecode.lua" "$nvim_dir/lua/plugins/claudecode.lua"
+    echo "           (Neovim installs claudecode.nvim on its next start)"
+  else
+    echo "skipped    claudecode.nvim: no $nvim_dir/lua/plugins (copy nvim/lua/plugins/claudecode.lua by hand)"
+  fi
 fi
 
-place "$repo/claude-code/herdr-viewer-refresh.sh" "$claude_dir/scripts/herdr-viewer-refresh.sh" 755
+place "$repo/claude-code/$hook_name" "$claude_dir/scripts/$hook_name" 755
 
-# Register the PostToolUse hook in ~/.claude/settings.json unless it is already there.
+# Register the PostToolUse hook in ~/.claude/settings.json unless it is already there,
+# and point an entry for the hook's earlier name at the new script.
 settings="$claude_dir/settings.json"
 command -v jq >/dev/null 2>&1 || { echo "jq not found: add claude-code/settings.snippet.json to $settings by hand"; exit 1; }
 [ -s "$settings" ] || echo '{}' > "$settings"
-if jq -e '[.hooks.PostToolUse[]?.hooks[]?.command] | any(test("herdr-viewer-refresh\\.sh"))' "$settings" >/dev/null; then
+registered() { jq -e --arg n "$1" '[.hooks.PostToolUse[]?.hooks[]?.command] | any(endswith($n))' "$settings" >/dev/null; }
+if registered "$hook_name"; then
   echo "unchanged  $settings (hook already registered)"
+elif registered "$old_hook_name"; then
+  cp "$settings" "$settings.bak-$stamp"
+  jq --arg o "$old_hook_name" --arg cmd "~/.claude/scripts/$hook_name" \
+    '(.hooks.PostToolUse[].hooks[] | select(.command | endswith($o)) | .command) = $cmd' \
+    "$settings.bak-$stamp" > "$settings"
+  rm -f "$claude_dir/scripts/$old_hook_name"
+  echo "renamed    hook $old_hook_name -> $hook_name in $settings (backup: $settings.bak-$stamp)"
 else
   cp "$settings" "$settings.bak-$stamp"
   jq --slurpfile s "$repo/claude-code/settings.snippet.json" \

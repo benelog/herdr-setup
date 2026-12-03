@@ -1,0 +1,2 @@
+# Editor launched by the `e` key (the viewer suspends, runs it in its pane, then resumes).
+editor = "nvim"

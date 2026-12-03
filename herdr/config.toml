@@ -12,5 +12,13 @@ type = "plugin_action"
 command = "herdr-file-viewer.open-file-viewer-tab"
 description = "open file viewer in tab"
 
+[[keys.command]]
+key = "prefix+shift+e"
+type = "popup"
+command = "nvim"
+width = "90%"
+height = "90%"
+description = "open neovim in a popup"
+
 [terminal]
 default_shell = "/usr/bin/zsh"
