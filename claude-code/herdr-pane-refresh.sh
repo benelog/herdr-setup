@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code PostToolUse hook (Edit|Write|MultiEdit|NotebookEdit).
-# When Claude edits a file, nudge the panes in the same herdr workspace that show files, so they
+# When Claude edits a file, nudge the panes in the same Herdr workspace that show files, so they
 # pick up the change without a manual reload:
 #
 # herdr-file-viewer ("Files" pane), in the same tab first, else anywhere in the workspace:
@@ -15,7 +15,7 @@
 #   both by default) Neovim reloads unmodified buffers whose file changed, and warns before
 #   touching a buffer with unsaved edits.
 #
-# Does nothing outside herdr or when no such pane is open.
+# Does nothing outside Herdr or when no such pane is open.
 
 cat >/dev/null 2>&1   # hook input (JSON) is not used
 [ -n "${HERDR_ENV:-}" ] && [ -n "${HERDR_WORKSPACE_ID:-}" ] || exit 0

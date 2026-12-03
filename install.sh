@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Install this herdr setup on the current machine.
-#   ./install.sh            everything: herdr config, file viewer config, Neovim plugin, Claude Code hook
+# Install this Herdr setup on the current machine.
+#   ./install.sh            everything: Herdr config, file viewer config, Neovim plugin, Claude Code hook
 #   ./install.sh --hook     only the Claude Code hook
 # An existing file that differs is backed up as <file>.bak-<timestamp> before it is replaced.
 set -euo pipefail
@@ -34,7 +34,7 @@ if [ "${1:-}" != "--hook" ]; then
   place "$repo/herdr/plugins/herdr-file-viewer/config.toml" \
     "$herdr_dir/plugins/config/herdr-file-viewer/config.toml"
   if command -v herdr >/dev/null 2>&1; then
-    herdr server reload-config >/dev/null 2>&1 && echo "reloaded   herdr config" || true
+    herdr server reload-config >/dev/null 2>&1 && echo "reloaded   Herdr config" || true
   fi
 
   # claudecode.nvim spec, for a lazy.nvim config such as LazyVim (lua/plugins/*.lua)

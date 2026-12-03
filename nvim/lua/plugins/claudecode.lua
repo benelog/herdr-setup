@@ -1,5 +1,5 @@
 -- claudecode.nvim: connect Neovim to Claude Code as its IDE (/ide), like the VS Code extension.
--- Claude Code runs in its own herdr pane, so Neovim opens no Claude terminal of its own
+-- Claude Code runs in its own Herdr pane, so Neovim opens no Claude terminal of its own
 -- (provider "none") and starts the IDE server at launch (VeryLazy), not on the first key press.
 -- In Claude Code, run /ide and pick Neovim to connect.
 return {
